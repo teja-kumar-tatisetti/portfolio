@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
-import profileImage from './assets/portfilo.png'
+import { useEffect, useState } from 'react'
 
 const projects = [
   {
     number: '01',
     title: 'PizzaHub',
+    visual: 'pizza',
     category: 'Full stack commerce',
     description: 'A complete pizza ordering and operations platform built for customers and administrators.',
     highlights: ['Role based authentication', 'Cart and checkout', 'Live order tracking', 'Inventory management'],
@@ -14,6 +14,7 @@ const projects = [
   {
     number: '02',
     title: 'MERN Blog',
+    visual: 'blog',
     category: 'Publishing platform',
     description: 'A full stack publishing experience with a separate frontend and backend for content workflows.',
     highlights: ['Blog publishing', 'REST API architecture', 'Responsive interface', 'Cloud deployment'],
@@ -24,6 +25,7 @@ const projects = [
   {
     number: '03',
     title: 'Engineering Calculations',
+    visual: 'calculations',
     category: 'Python toolkit',
     description: 'A collection of reusable Python tools for structured engineering calculations and problem solving.',
     highlights: ['Structured calculations', 'Reusable Python logic', 'Clear inputs and outputs'],
@@ -121,7 +123,7 @@ function TaglineReveal() {
       entries.forEach((entry) => {
         if (entry.isIntersecting) entry.target.classList.add('is-visible')
       })
-    }, { threshold: 0.6 })
+    }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' })
 
     words.forEach((word) => observer.observe(word))
     return () => observer.disconnect()
@@ -141,35 +143,72 @@ function TaglineReveal() {
 }
 
 export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
+  const profileImage = `${import.meta.env.BASE_URL}portfilo.webp`
+
+  useEffect(() => {
+    document.documentElement.classList.add('motion-ready')
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          revealObserver.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
+
+    document.querySelectorAll('[data-reveal]').forEach((item) => revealObserver.observe(item))
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActiveSection(entry.target.id)
+      })
+    }, { rootMargin: '-25% 0px -65% 0px' })
+
+    document.querySelectorAll('#work, #experience, #about, #contact').forEach((section) => sectionObserver.observe(section))
+    return () => {
+      revealObserver.disconnect()
+      sectionObserver.disconnect()
+      document.documentElement.classList.remove('motion-ready')
+    }
+  }, [])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
-    <main>
+    <main id="main-content">
+      <a className="skip-link" href="#top">Skip to content</a>
       <nav className="nav">
         <a className="brand" href="#top" aria-label="Teja Kumar Tatisetti home">TK</a>
-        <div className="nav-links">
-          <a href="#work">Work</a>
-          <a href="#experience">Experience</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+        <div className={`nav-links${menuOpen ? ' menu-open' : ''}`}>
+          <a className={activeSection === 'work' ? 'active' : ''} href="#work" onClick={closeMenu}>Work</a>
+          <a className={activeSection === 'experience' ? 'active' : ''} href="#experience" onClick={closeMenu}>Experience</a>
+          <a className={activeSection === 'about' ? 'active' : ''} href="#about" onClick={closeMenu}>About</a>
+          <a className={activeSection === 'contact' ? 'active' : ''} href="#contact" onClick={closeMenu}>Contact</a>
         </div>
-        <a className="nav-cta" href="#contact">Start a conversation <Arrow /></a>
+        <a className="nav-cta" href="#contact">Discuss an opportunity <Arrow /></a>
+        <button className={`menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          <span /><span />
+        </button>
       </nav>
 
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow"><span className="status-dot" /> Available for opportunities</p>
-          <h1>Teja Kumar<br />Tatisetti</h1>
-          <p className="hero-role">Full stack developer · Java developer · AI and ML engineering student</p>
+          <h1><span>Teja Kumar</span><br /><span className="hero-last-name">Tatisetti</span></h1>
+          <p className="hero-role">Full stack developer <span>·</span> Java developer <span>·</span> AI and ML student</p>
           <p className="hero-lead">
-            I design and build reliable web applications, practical APIs and polished digital experiences for people and businesses.
+            I turn ideas into reliable web applications and polished digital experiences for people, teams and businesses.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#work">Explore selected work <Arrow /></a>
-            <a className="button button-secondary" href="https://github.com/teja-kumar-tatisetti" target="_blank" rel="noreferrer">
-              GitHub <Arrow diagonal />
-            </a>
+            <a className="button button-primary" href="mailto:kteja3065@gmail.com">Discuss a project <Arrow diagonal /></a>
+            <a className="button button-secondary" href="#work">Explore selected work <Arrow /></a>
           </div>
+          <div className="hero-proof"><span className="proof-star">✳</span> Internship experience at Pythagoras Engineering and Infosys Springboard</div>
         </div>
         <div className="hero-portrait">
+          <div className="portrait-orbit" aria-hidden="true"><span>JAVA</span><span>REACT</span><span>BUILD</span></div>
           <div className="portrait-frame">
             <img src={profileImage} alt="Teja Kumar Tatisetti" />
           </div>
@@ -179,6 +218,16 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      <div className="tech-marquee" aria-label="Technologies">
+        <div className="marquee-track">
+          {[0, 1].map((repeat) => (
+            <div className="marquee-group" aria-hidden={repeat === 1} key={repeat}>
+              <span>Java</span><i>✳</i><span>React</span><i>✳</i><span>Node.js</span><i>✳</i><span>TypeScript</span><i>✳</i><span>MongoDB</span><i>✳</i><span>Python</span><i>✳</i>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <TaglineReveal />
 
@@ -195,17 +244,36 @@ export default function App() {
 
         <div className="project-list">
           {projects.map((project) => (
-            <article className="project-card" key={project.title}>
+            <article className="project-card" data-reveal key={project.title}>
               <div className="project-index">{project.number}</div>
-              <div className="project-preview">
-                <div className="preview-shell">
-                  <div className="preview-bar"><i /><i /><i /></div>
-                  <div className="preview-screen">
-                    <span>{project.category}</span>
-                    <strong>{project.title}</strong>
-                    <div className="preview-lines"><i /><i /><i /></div>
-                  </div>
+              <div className={`project-preview project-preview-${project.visual}`}>
+                <div className={`preview-shell preview-shell-${project.visual}`}>
+                  <div className="preview-bar"><i /><i /><i /><span>PROJECT VISUALIZATION</span></div>
+                  {project.visual === 'pizza' && (
+                    <div className="pizza-interface">
+                      <div className="preview-sidebar"><b>🍕 PIZZA HUB</b><span>Menu</span><span>My orders</span><span>Account</span></div>
+                      <div className="pizza-menu">
+                        <div className="preview-menu-heading"><small>FRESH FROM THE OVEN</small><strong>Find your<br />next favorite.</strong><span>Crafted fresh, delivered warm.</span></div>
+                        <div className="pizza-dish"><div className="pizza-art"><i /><i /><i /><i /><i /></div><div><b>Garden harvest</b><span>Roasted peppers · basil</span></div><strong>$14</strong></div>
+                      </div>
+                      <div className="pizza-order"><span>YOUR ORDER</span><strong>Garden harvest</strong><small>1 × classic crust</small><div><span>Subtotal</span><b>$14.00</b></div><span className="preview-action">Continue to checkout</span></div>
+                    </div>
+                  )}
+                  {project.visual === 'blog' && (
+                    <div className="blog-interface">
+                      <div className="blog-nav"><b>fieldnotes.</b><span>Stories</span><span>Topics</span><span>About</span><span className="preview-action">Write</span></div>
+                      <div className="blog-feature"><span>DESIGN · 6 MIN READ</span><strong>Building for the<br />details that matter.</strong><p>Thoughts on making useful software feel human.</p><div className="blog-art"><i /><i /><i /></div></div>
+                      <div className="blog-foot"><span>FEATURED STORY</span><b>Small details, better products</b><span>Read story ↗</span></div>
+                    </div>
+                  )}
+                  {project.visual === 'calculations' && (
+                    <div className="calc-interface">
+                      <div className="calc-nav"><b>ENGINEERING / TOOLS</b><span>Units</span><span>History</span></div>
+                      <div className="calc-content"><span>STRUCTURAL TOOLKIT</span><strong>Beam load<br />calculator</strong><p>Calculate a simply supported beam.</p><div className="calc-form"><label>SPAN <b>6.00 m</b></label><label>LOAD <b>12.50 kN/m</b></label></div><div className="calc-result"><span>MAXIMUM MOMENT</span><b>56.25 kN·m</b></div></div>
+                    </div>
+                  )}
                 </div>
+                <span className="visual-caption">An illustrative interface concept</span>
               </div>
               <div className="project-copy">
                 <p className="project-category">{project.category}</p>
@@ -236,7 +304,7 @@ export default function App() {
         </div>
         <div className="timeline">
           {experience.map((item) => (
-            <article className="timeline-item" key={item.company}>
+            <article className="timeline-item" data-reveal key={item.company}>
               <p>{item.period}</p>
               <div>
                 <h3>{item.role}</h3>
@@ -257,7 +325,7 @@ export default function App() {
         </div>
         <div className="skill-list">
           {skills.map(([label, value]) => (
-            <div className="skill-row" key={label}>
+            <div className="skill-row" data-reveal key={label}>
               <strong>{label}</strong>
               <p>{value}</p>
             </div>
@@ -274,7 +342,7 @@ export default function App() {
         </div>
         <div className="achievement-grid">
           {achievements.map((item, index) => (
-            <article key={item.title}>
+            <article data-reveal key={item.title}>
               <span>{String(index + 1).padStart(2, '0')}</span>
               <h3>{item.title}</h3>
               <p>{item.detail}</p>
@@ -292,7 +360,7 @@ export default function App() {
         </div>
         <div className="education-list">
           {education.map((item) => (
-            <article key={item.degree}>
+            <article data-reveal key={item.degree}>
               <p>{item.period}</p>
               <div>
                 <h3>{item.degree}</h3>
@@ -312,7 +380,7 @@ export default function App() {
           </div>
         </div>
         <div className="certificate-list">
-          {certifications.map((item) => <p key={item}>{item}</p>)}
+          {certifications.map((item) => <p data-reveal key={item}>{item}</p>)}
         </div>
       </section>
 
